@@ -12,10 +12,10 @@ public class SpriteSheetImporter : ContentImporter<SpriteSheetContent>
     {
         context.Logger.LogMessage(filename);
         string getJson = File.ReadAllText(filename);
-        
-        var asset = JsonSerializer.Deserialize<SpriteSheetAsset>(
-            getJson,
-            new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+
+        var jsonOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+        jsonOptions.Converters.Add(new TruncateDoubleToIntConverter());
+        var asset = JsonSerializer.Deserialize<SpriteSheetAsset>(getJson, jsonOptions);
 
         if (asset == null)
         {

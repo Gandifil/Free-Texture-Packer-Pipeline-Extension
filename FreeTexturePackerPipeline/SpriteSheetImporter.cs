@@ -10,16 +10,18 @@ public class SpriteSheetImporter : ContentImporter<SpriteSheetContent>
 {
     public override SpriteSheetContent Import(string filename, ContentImporterContext context)
     {
-        context.Logger.LogMessage(filename);
-        string getJson = File.ReadAllText(filename);
+        ArgumentNullException.ThrowIfNull(filename);
         
-        var asset = JsonSerializer.Deserialize<SpriteSheetAsset>(
-            getJson,
-            new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        context.Logger.LogMessage(filename);
+        var getJson = File.ReadAllText(filename);
+
+        var jsonOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+        jsonOptions.Converters.Add(new TruncateDoubleToIntConverter());
+        var asset = JsonSerializer.Deserialize<SpriteSheetAsset>(getJson, jsonOptions);
 
         if (asset == null)
         {
-            throw new ArgumentException("Argument is null", nameof(filename));
+            throw new NullReferenceException(nameof(asset));
         }
         context.Logger.LogMessage("Importing Dependency " + asset.texture);
         asset.texture = Path.Combine((Path.GetDirectoryName(filename) ?? string.Empty), asset.texture);
